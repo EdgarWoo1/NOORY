@@ -247,3 +247,23 @@ a,
 .nav-icon-btn .fa {
   display: block;
 }
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border: 1px solid #dce8dc;
+  border-left: 3px solid #66865f;
+  border-radius: 8px;
+  background: #f6faf5;
+  color: #344834;
+}
+
+.load-error-message { display: flex; align-items: flex-start; gap: 12px; line-height: 1.6; }
+.load-error-icon { display: inline-grid; flex: 0 0 22px; place-items: center; height: 22px; border-radius: 50%; background: #e1eddf; color: #355a35; font-weight: 700; }
+.load-error-retry { flex-shrink: 0; padding: 7px 14px; border: 1px solid #66865f; border-radius: 5px; background: #fff; color: #355a35; font-weight: 600; cursor: pointer; }
+.load-error-retry:hover { background: #e9f2e7; }
+.load-error-retry:focus-visible { outline: 3px solid #355a35; outline-offset: 2px; }
+@media (max-width: 480px) { .load-error { align-items: flex-start; flex-direction: column; } .load-error-retry { margin-left: 34px; } }

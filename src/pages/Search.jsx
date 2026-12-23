@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import usePostList from '../lib/usePostList'
 import LoadError from '../components/LoadError'
@@ -11,8 +11,13 @@ export default function Search() {
   useSeo({ title: '검색', description: '누리일주의 여행기와 독후감을 검색하세요.' })
   const { posts: all, counts, loading, errors, retry } = usePostList()
   const [searchParams, setSearchParams] = useSearchParams()
-  const query = searchParams.get('q') || ''
-  const setQuery = (value) => {
+  const urlQuery = searchParams.get('q') || ''
+  const [query, setQuery] = useState(urlQuery)
+  const composing = useRef(false)
+  useEffect(() => {
+    if (!composing.current) setQuery(urlQuery)
+  }, [urlQuery])
+  const updateUrl = (value) => {
     const params = new URLSearchParams(searchParams)
     if (value) params.set('q', value)
     else params.delete('q')
@@ -35,7 +40,16 @@ export default function Search() {
                   style={{ padding: 25 }}
                   placeholder="제목, 내용, 태그로 검색하세요…"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onCompositionStart={() => { composing.current = true }}
+                  onCompositionEnd={(e) => {
+                    composing.current = false
+                    setQuery(e.currentTarget.value)
+                    updateUrl(e.currentTarget.value)
+                  }}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    if (!composing.current) updateUrl(e.target.value)
+                  }}
                   autoFocus
                 />
                 <div className="input-group-append">
