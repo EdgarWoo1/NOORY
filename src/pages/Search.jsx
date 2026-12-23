@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listAll } from '../lib/postsApi'
-import { getCommentCounts } from '../lib/commentsApi'
+import usePostList from '../lib/usePostList'
+import LoadError from '../components/LoadError'
 import { useSeo } from '../lib/seo'
 import PageHeader from '../components/PageHeader'
 import PostCard from '../components/PostCard'
@@ -9,32 +9,15 @@ import { searchPosts } from '../lib/search'
 
 export default function Search() {
   useSeo({ title: '검색', description: '누리일주의 여행기와 독후감을 검색하세요.' })
-  const [all, setAll] = useState([])
-  const [counts, setCounts] = useState({})
-  const [loading, setLoading] = useState(true)
+  const { posts: all, counts, loading, errors, retry } = usePostList()
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
-
   const setQuery = (value) => {
     const params = new URLSearchParams(searchParams)
     if (value) params.set('q', value)
     else params.delete('q')
     setSearchParams(params, { replace: true })
   }
-
-  useEffect(() => {
-    let active = true
-    Promise.all([listAll(), getCommentCounts()]).then(([data, c]) => {
-      if (!active) return
-      setAll(data)
-      setCounts(c)
-      setLoading(false)
-    })
-    return () => {
-      active = false
-    }
-  }, [])
-
   const results = useMemo(() => searchPosts(all, query), [all, query])
 
   return (
@@ -64,6 +47,8 @@ export default function Search() {
             </div>
           </div>
 
+          {errors.posts && <LoadError onRetry={retry}>새 글을 불러오지 못했어요. 기존 글만 검색하고 있어요.</LoadError>}
+          {errors.counts && <LoadError onRetry={retry}>댓글 수를 불러오지 못했어요.</LoadError>}
           {loading ? (
             <p className="text-center text-muted">불러오는 중…</p>
           ) : !query.trim() ? (
@@ -80,7 +65,7 @@ export default function Search() {
               <div className="row pb-3">
                 {results.map(({ post, snippet }) => (
                   <div key={post.slug} className="col-lg-4 col-md-6 mb-4 pb-2">
-                    <PostCard post={post} count={counts[post.slug] || 0} snippet={snippet} />
+                    <PostCard post={post} count={counts ? counts[post.slug] || 0 : null} snippet={snippet} />
                   </div>
                 ))}
               </div>

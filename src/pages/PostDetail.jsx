@@ -6,6 +6,8 @@ import { useAuth } from '../auth'
 import { useSeo } from '../lib/seo'
 import PageHeader from '../components/PageHeader'
 import Comments from '../components/Comments'
+import LoadError from '../components/LoadError'
+import { staticPosts, sortPosts } from '../data/posts'
 
 const CATEGORY_PATH = { 여행기: '/travel', 에세이: '/essay', 독후감: '/diary' }
 
@@ -26,11 +28,19 @@ export default function PostDetail() {
   const [post, setPost] = useState(null)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [neighborError, setNeighborError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const retry = () => setAttempt((n) => n + 1)
 
   useEffect(() => {
     let active = true
     setLoading(true)
-    getBySlug(slug).then((p) => {
+    setLoadError(false)
+    getBySlug(slug).catch(() => {
+      if (active) setLoadError(true)
+      return staticPosts.find((p) => p.slug === slug) || null
+    }).then((p) => {
       if (!active) return
       setPost(p)
       setLoading(false)
@@ -38,7 +48,7 @@ export default function PostDetail() {
     return () => {
       active = false
     }
-  }, [slug])
+  }, [slug, attempt])
 
   // 이전/다음 글: 목록과 같은 순서(상단·하단 고정 포함)에서 앞뒤 글을 찾는다.
   const [neighbors, setNeighbors] = useState({ prev: null, next: null, index: -1 })
@@ -46,7 +56,11 @@ export default function PostDetail() {
     if (!post) return
     let active = true
     setNeighbors({ prev: null, next: null, index: -1 })
-    listByCategory(post.category).then((list) => {
+    setNeighborError(false)
+    listByCategory(post.category).catch(() => {
+      if (active) setNeighborError(true)
+      return sortPosts(staticPosts.filter((p) => p.category === post.category))
+    }).then((list) => {
       if (!active) return
       const ordered = pinFeatured(list, post.category)
       const i = ordered.findIndex((p) => p.slug === post.slug)
@@ -56,7 +70,7 @@ export default function PostDetail() {
     return () => {
       active = false
     }
-  }, [post])
+  }, [post, attempt])
 
   // 앞뒤 글로 넘어가도 '← 목록으로'가 그 글이 있는 목록 페이지로 돌아가게 한다.
   const neighborFrom = (n) => {
@@ -99,7 +113,7 @@ export default function PostDetail() {
   if (!post) {
     return (
       <div className="container py-5 text-center" style={{ minHeight: 400 }}>
-        <h1 className="py-4">글을 찾을 수 없어요</h1>
+        {loadError ? <LoadError onRetry={retry}>글을 불러오지 못했어요.</LoadError> : <h1 className="py-4">글을 찾을 수 없어요</h1>}
         <Link to="/" className="btn btn-primary">
           홈으로
         </Link>
@@ -118,6 +132,7 @@ export default function PostDetail() {
         <div className="container pt-5 pb-3">
           <div className="row justify-content-center">
             <div className="col-lg-9 post-column">
+              {(loadError || neighborError) && <LoadError onRetry={retry}>새 글을 불러오지 못했어요. 기존 글만 표시하고 있어요.</LoadError>}
               {/* 메타 */}
               <div className="d-flex mb-3">
                 <span className="text-primary text-uppercase">Admin</span>

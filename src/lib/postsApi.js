@@ -39,14 +39,13 @@ function ensureReady() {
 }
 
 async function fetchDbPosts() {
-  if (!isSupabaseConfigured() || !supabase) return []
+  if (!isSupabaseConfigured() || !supabase) throw new Error('Supabase가 설정되지 않았어요.')
   const { data, error } = await supabase
     .from(TABLE)
     .select('*')
     .order('Date', { ascending: false })
   if (error || !data) {
-    console.warn('Supabase에서 글을 불러오지 못했습니다.', error)
-    return []
+    throw error || new Error('글을 불러오지 못했어요.')
   }
   return data.map(normalize)
 }

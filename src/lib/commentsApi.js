@@ -21,26 +21,24 @@ export function commentsEnabled() {
 }
 
 export async function listComments(postSlug) {
-  if (!commentsEnabled()) return []
+  if (!commentsEnabled()) throw new Error('댓글 기능이 설정되지 않았어요.')
   const { data, error } = await supabase
     .from(TABLE)
     .select('*')
     .eq('PostSlug', postSlug)
     .order('CreatedAt', { ascending: true })
   if (error || !data) {
-    console.warn('댓글을 불러오지 못했습니다.', error)
-    return []
+    throw error || new Error('댓글을 불러오지 못했어요.')
   }
   return data.map(normalize)
 }
 
 // 글별 댓글 개수 맵 { slug: count } 을 한 번에 가져온다.
 export async function getCommentCounts() {
-  if (!commentsEnabled()) return {}
+  if (!commentsEnabled()) throw new Error('댓글 기능이 설정되지 않았어요.')
   const { data, error } = await supabase.from(TABLE).select('PostSlug')
   if (error || !data) {
-    console.warn('댓글 개수를 불러오지 못했습니다.', error)
-    return {}
+    throw error || new Error('댓글 수를 불러오지 못했어요.')
   }
   const map = {}
   for (const r of data) {

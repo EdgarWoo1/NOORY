@@ -6,6 +6,7 @@ import {
   commentsEnabled,
 } from '../lib/commentsApi'
 import { useAuth } from '../auth'
+import LoadError from './LoadError'
 
 function formatWhen(iso) {
   const d = new Date(iso)
@@ -23,20 +24,28 @@ export default function Comments({ postSlug }) {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   const enabled = commentsEnabled()
 
-  async function load() {
-    setLoading(true)
-    setComments(await listComments(postSlug))
-    setLoading(false)
-  }
-
   useEffect(() => {
-    if (enabled) load()
-    else setLoading(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postSlug])
+    if (!enabled) { setLoading(false); return }
+    let active = true
+    setLoading(true)
+    setLoadError(false)
+    setComments([])
+    listComments(postSlug).then((data) => {
+      if (active) setComments(data)
+    }).catch(() => {
+      if (active) setLoadError(true)
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [postSlug, enabled, attempt])
+
+  const load = () => setAttempt((n) => n + 1)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -46,7 +55,7 @@ export default function Comments({ postSlug }) {
     try {
       await addComment(postSlug, name.trim(), body.trim())
       setBody('')
-      await load()
+      load()
     } catch (err) {
       setError('댓글 등록에 실패했어요: ' + err.message)
     }
@@ -57,7 +66,7 @@ export default function Comments({ postSlug }) {
     if (!window.confirm('이 댓글을 삭제할까요?')) return
     try {
       await deleteComment(id)
-      await load()
+      load()
     } catch (err) {
       window.alert('삭제에 실패했어요: ' + err.message)
     }
@@ -75,6 +84,8 @@ export default function Comments({ postSlug }) {
         <>
           {loading ? (
             <p className="text-muted">댓글을 불러오는 중…</p>
+          ) : loadError ? (
+            <LoadError onRetry={load}>댓글을 불러오지 못했어요.</LoadError>
           ) : comments.length === 0 ? (
             <p className="text-muted">아직 댓글이 없어요. 첫 댓글을 남겨 보세요!</p>
           ) : (

@@ -4,6 +4,7 @@ import { createPost, getBySlug, updatePost } from '../lib/postsApi'
 import { CATEGORIES } from '../data/posts'
 import { useSeo } from '../lib/seo'
 import PageHeader from '../components/PageHeader'
+import LoadError from '../components/LoadError'
 
 function makeSlug(title) {
   const ascii = title
@@ -31,10 +32,15 @@ export default function Write() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notFound, setNotFound] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!editing) return
     let active = true
+    setLoading(true)
+    setLoadError(false)
+    setNotFound(false)
     getBySlug(slug).then((p) => {
       if (!active) return
       if (!p || p.source !== 'db') {
@@ -47,11 +53,15 @@ export default function Write() {
         setBody(p.body || '')
       }
       setLoading(false)
+    }).catch(() => {
+      if (!active) return
+      setLoadError(true)
+      setLoading(false)
     })
     return () => {
       active = false
     }
-  }, [slug, editing])
+  }, [slug, editing, attempt])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -95,6 +105,8 @@ export default function Write() {
       </div>
     )
   }
+
+  if (loadError) return <div className="container py-5"><LoadError onRetry={() => setAttempt((n) => n + 1)}>글을 불러오지 못했어요.</LoadError></div>
 
   if (notFound) {
     return (

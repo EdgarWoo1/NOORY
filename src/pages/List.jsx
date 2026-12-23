@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listByCategory } from '../lib/postsApi'
-import { getCommentCounts } from '../lib/commentsApi'
+import usePostList from '../lib/usePostList'
+import LoadError from '../components/LoadError'
 import { useSeo } from '../lib/seo'
 import PageHeader from '../components/PageHeader'
 import PostCard from '../components/PostCard'
@@ -36,28 +36,9 @@ export default function List({ category }) {
     description: CATEGORY_DESC[category],
     type: 'website',
   })
-  const [posts, setPosts] = useState([])
-  const [counts, setCounts] = useState({})
-  const [loading, setLoading] = useState(true)
-  // 현재 페이지는 URL 쿼리(?page=3)에 둔다. 컴포넌트 state로 두면 글 상세로 갔다가
-  // 뒤로가기로 돌아왔을 때 마운트가 새로 되며 1페이지로 초기화된다.
+  const { posts: all, counts, loading, errors, retry } = usePostList()
+  const posts = useMemo(() => pinFeatured(all.filter((p) => p.category === category), category), [all, category])
   const [searchParams, setSearchParams] = useSearchParams()
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    Promise.all([listByCategory(category), getCommentCounts()]).then(
-      ([data, c]) => {
-        if (!active) return
-        setPosts(pinFeatured(data, category))
-        setCounts(c)
-        setLoading(false)
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [category])
 
   const perPage = perPageOf(category)
   const totalPages = Math.max(1, Math.ceil(posts.length / perPage))
@@ -86,6 +67,8 @@ export default function List({ category }) {
       <PageHeader title={category} />
       <div className="container-fluid py-5">
         <div className="container py-5">
+          {errors.posts && <LoadError onRetry={retry}>새 글을 불러오지 못했어요. 기존 글만 표시하고 있어요.</LoadError>}
+          {errors.counts && <LoadError onRetry={retry}>댓글 수를 불러오지 못했어요.</LoadError>}
           {loading ? (
             <p className="text-center text-muted py-5">불러오는 중…</p>
           ) : posts.length === 0 ? (
@@ -95,7 +78,7 @@ export default function List({ category }) {
               <div className="row pb-3">
                 {pageItems.map((post) => (
                   <div key={post.slug} className="col-lg-4 col-md-6 mb-4 pb-2">
-                    <PostCard post={post} count={counts[post.slug] || 0} />
+                    <PostCard post={post} count={counts ? counts[post.slug] || 0 : null} />
                   </div>
                 ))}
               </div>

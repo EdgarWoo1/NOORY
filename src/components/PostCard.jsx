@@ -41,10 +41,10 @@ export default function PostCard({ post, count = 0, snippet }) {
             <small className="text-white text-uppercase">{badge.ym}</small>
           </div>
         )}
-        <span className="comment-badge" title={`댓글 ${count}개`}>
+        {count !== null && <span className="comment-badge" title={`댓글 ${count}개`}>
           <i className="fa fa-comment mr-1"></i>
           {count}
-        </span>
+        </span>}
       </div>
       <div className="bg-white p-4">
         <div className="d-flex mb-2">
