@@ -267,3 +267,14 @@ a,
 .load-error-retry:hover { background: #e9f2e7; }
 .load-error-retry:focus-visible { outline: 3px solid #355a35; outline-offset: 2px; }
 @media (max-width: 480px) { .load-error { align-items: flex-start; flex-direction: column; } .load-error-retry { margin-left: 34px; } }
+
+/* 검색 결과에서 일치하는 글자를 읽기 쉽게 표시한다. */
+.search-highlight {
+  padding: 0;
+  color: #342d0c;
+  background: #ffef9f;
+  border-radius: 2px;
+}
+.search-snippet {
+  overflow-wrap: anywhere;
+}

@@ -79,7 +79,7 @@ export default function Search() {
               <div className="row pb-3">
                 {results.map(({ post, snippet }) => (
                   <div key={post.slug} className="col-lg-4 col-md-6 mb-4 pb-2">
-                    <PostCard post={post} count={counts ? counts[post.slug] || 0 : null} snippet={snippet} />
+                    <PostCard post={post} count={counts ? counts[post.slug] || 0 : null} snippet={snippet} query={query} />
                   </div>
                 ))}
               </div>

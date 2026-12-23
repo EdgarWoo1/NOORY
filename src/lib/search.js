@@ -13,3 +13,18 @@ export function searchPosts(posts, query) {
     return [{ post, snippet }]
   })
 }
+
+export function splitMatches(text, query) {
+  const term = query.trim()
+  if (!term) return [{ text, match: false }]
+  const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi')
+  const parts = []
+  let offset = 0
+  for (const match of text.matchAll(pattern)) {
+    if (match.index > offset) parts.push({ text: text.slice(offset, match.index), match: false })
+    parts.push({ text: match[0], match: true })
+    offset = match.index + match[0].length
+  }
+  if (offset < text.length) parts.push({ text: text.slice(offset), match: false })
+  return parts
+}

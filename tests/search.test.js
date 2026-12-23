@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { searchPosts } from '../src/lib/search.js'
+import { searchPosts, splitMatches } from '../src/lib/search.js'
 
 test('finds excerpts in static and DB bodies and preserves matching metadata', () => {
   const posts = [
@@ -19,4 +19,26 @@ test('finds excerpts in static and DB bodies and preserves matching metadata', (
 
 test('matches without case sensitivity', () => {
   assert.equal(searchPosts([{ body: 'Hello WORLD' }], 'world')[0].snippet, 'Hello WORLD')
+})
+
+
+test('highlights every literal case-insensitive match without treating text as HTML', () => {
+  assert.deepEqual(splitMatches('Hello hello HELLO', 'hello'), [
+    { text: 'Hello', match: true }, { text: ' ', match: false },
+    { text: 'hello', match: true }, { text: ' ', match: false },
+    { text: 'HELLO', match: true },
+  ])
+  assert.deepEqual(splitMatches('<img src=x> 여행 여행', '여행').filter((p) => p.match).map((p) => p.text), ['여행', '여행'])
+  assert.deepEqual(splitMatches('a.b aXb', '.'), [
+    { text: 'a', match: false }, { text: '.', match: true }, { text: 'b aXb', match: false },
+  ])
+  assert.deepEqual(splitMatches('본문', '  '), [{ text: '본문', match: false }])
+})
+
+test('finds highlighted context in both static and DB posts', () => {
+  const posts = [{ text: '여행을 떠나 여행을 기록했다.' }, { body: 'Travel and travel again.' }]
+  for (const [post, query] of [[posts[0], '여행'], [posts[1], 'TRAVEL']]) {
+    const [{ snippet }] = searchPosts([post], query)
+    assert.equal(splitMatches(snippet, query).filter((part) => part.match).length, 2)
+  }
 })
