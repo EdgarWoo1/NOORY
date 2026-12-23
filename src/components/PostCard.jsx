@@ -31,7 +31,7 @@ export default function PostCard({ post, count = 0, snippet, query = '' }) {
   return (
     <div className="blog-item">
       <div className="position-relative">
-        <Link to={to} state={{ from }}>
+        <Link to={to} state={{ from }} aria-label={`${post.title} 보기`}>
           <img
             className="img-fluid w-100"
             src={post.thumb || DEFAULT_THUMB}

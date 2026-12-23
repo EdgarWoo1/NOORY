@@ -154,8 +154,10 @@ export default function PostDetail() {
               {showCover && (
                 <div className="text-center mb-4">
                   <img
+                    key={post.slug}
                     src={post.thumb}
                     alt=""
+                    onError={(e) => { e.currentTarget.hidden = true }}
                     style={{ maxWidth: 300, width: '100%', height: 'auto' }}
                   />
                 </div>

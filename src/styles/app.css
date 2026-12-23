@@ -173,6 +173,7 @@ a,
 /* 카드 제목 줄바꿈 보호 */
 .blog-item .h5 {
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- 카드 댓글 개수 배지 ---------- */
