@@ -20,7 +20,7 @@ function fromStatic(p) {
   const bookTitle = (p.title || '').replace(/^\[[^\]]*\]\s*/, '')
   // 여행기처럼 text가 비어 있는 글은 본문 HTML에서 요약을 뽑는다(태그는 렌더 시 제거).
   const summary = text ? (text.startsWith(bookTitle) ? text.slice(bookTitle.length) : text) : p.bodyHtml || ''
-  return { slug: p.slug, title: p.title, category: p.category, date: p.date, thumb: p.thumb, summary }
+  return { slug: p.slug, title: p.title, category: p.category, date: p.date, thumb: p.thumb, summary, plainText: text }
 }
 
 function fromDb(row) {
@@ -31,6 +31,7 @@ function fromDb(row) {
     date: row.Date,
     thumb: row.Thumb,
     summary: row.Body || '',
+    plainText: row.Body || '',
   }
 }
 

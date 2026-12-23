@@ -61,7 +61,10 @@ export function renderHead(html, post, url) {
   return html
     .replace(/<title>[\s\S]*?<\/title>\s*/, '')
     .replace(/<meta\s+(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[\s\S]*?\/>\s*/g, '')
-    .replace('</head>', `  ${tags}\n  </head>`)
+    .replace('</head>', () => `  ${tags}\n  </head>`)
+    .replace('<div id="root"></div>', () =>
+      `<div id="root"><main><article><h1>${esc(post.title)}</h1><p>${esc(post.plainText || desc)}</p></article><a href="/">누리일주 홈</a></main></div>`,
+    )
 }
 
 export default async function handler(req, res) {
