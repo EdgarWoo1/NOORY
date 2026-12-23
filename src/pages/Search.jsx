@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { listAll } from '../lib/postsApi'
 import { getCommentCounts } from '../lib/commentsApi'
 import { useSeo } from '../lib/seo'
 import PageHeader from '../components/PageHeader'
 import PostCard from '../components/PostCard'
+import { searchPosts } from '../lib/search'
 
 export default function Search() {
   useSeo({ title: '검색', description: '누리일주의 여행기와 독후감을 검색하세요.' })
   const [all, setAll] = useState([])
   const [counts, setCounts] = useState({})
   const [loading, setLoading] = useState(true)
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = searchParams.get('q') || ''
+
+  const setQuery = (value) => {
+    const params = new URLSearchParams(searchParams)
+    if (value) params.set('q', value)
+    else params.delete('q')
+    setSearchParams(params, { replace: true })
+  }
 
   useEffect(() => {
     let active = true
@@ -25,17 +35,7 @@ export default function Search() {
     }
   }, [])
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return []
-    return all.filter((p) => {
-      const haystack = [p.title, p.tag, p.category, p.text, p.body]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-      return haystack.includes(q)
-    })
-  }, [query, all])
+  const results = useMemo(() => searchPosts(all, query), [all, query])
 
   return (
     <>
@@ -47,6 +47,7 @@ export default function Search() {
               <div className="input-group">
                 <input
                   type="search"
+                  aria-label="글 검색"
                   className="form-control border-primary"
                   style={{ padding: 25 }}
                   placeholder="제목, 내용, 태그로 검색하세요…"
@@ -77,9 +78,9 @@ export default function Search() {
                 {results.length}개의 글을 찾았어요.
               </p>
               <div className="row pb-3">
-                {results.map((post) => (
+                {results.map(({ post, snippet }) => (
                   <div key={post.slug} className="col-lg-4 col-md-6 mb-4 pb-2">
-                    <PostCard post={post} count={counts[post.slug] || 0} />
+                    <PostCard post={post} count={counts[post.slug] || 0} snippet={snippet} />
                   </div>
                 ))}
               </div>

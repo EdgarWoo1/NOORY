@@ -15,7 +15,7 @@ function badgeParts(post) {
 }
 
 // 목록/홈에 쓰이는 글 카드 (원본 .blog-item 구조).
-export default function PostCard({ post, count = 0 }) {
+export default function PostCard({ post, count = 0, snippet }) {
   const to = `/post/${encodeURIComponent(post.slug)}`
   const badge = badgeParts(post)
   // 상세글의 '← 목록으로'가 보고 있던 페이지(?page=3)로 돌아올 수 있게 현재 위치를 넘긴다.
@@ -55,6 +55,7 @@ export default function PostCard({ post, count = 0 }) {
         <Link className="h5 m-0 text-decoration-none d-block" to={to} state={{ from }}>
           {post.title}
         </Link>
+        {snippet && <p className="text-muted mt-2 mb-0">{snippet}</p>}
       </div>
     </div>
   )

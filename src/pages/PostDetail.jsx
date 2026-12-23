@@ -19,7 +19,7 @@ export default function PostDetail() {
   // 직접 링크로 들어왔거나 다른 경로에서 왔으면 카테고리 목록 첫 페이지로.
   const listUrl = (category) => {
     const from = location.state?.from
-    if (typeof from === 'string' && /^\/(diary|travel|essay)?(\?|$)/.test(from)) return from
+    if (typeof from === 'string' && /^\/(diary|travel|essay|search)?(\?|$)/.test(from)) return from
     return CATEGORY_PATH[category] || '/diary'
   }
 
