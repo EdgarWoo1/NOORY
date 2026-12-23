@@ -48,6 +48,34 @@ a,
 }
 
 /* 본문(기존 글 HTML) */
+.post-detail-padding {
+  padding-top: 3rem;
+}
+
+.post-body {
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* 기존 인용 블록의 페이지 번호는 인라인 스타일보다 읽기 쉽게 표시한다. */
+.post-body div[style*="border-left"] > p[style*="text-align: right"] {
+  color: #666 !important;
+  font-size: 14px !important;
+}
+
+@media (max-width: 575.98px) {
+  .post-detail-padding {
+    padding-top: 1.25rem;
+  }
+  .post-body {
+    padding: 16px;
+  }
+  .post-body div[style*="border-left"] {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
+
 .post-body img {
   max-width: 100%;
   height: auto;
@@ -227,8 +255,8 @@ a,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   background: transparent;
@@ -242,7 +270,10 @@ a,
 .nav-icon-btn:focus {
   color: #5e8f22;
   text-decoration: none;
-  outline: none;
+}
+.nav-icon-btn:focus-visible {
+  outline: 3px solid #355a35;
+  outline-offset: -3px;
 }
 .nav-icon-btn .fa {
   display: block;

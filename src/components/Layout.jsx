@@ -81,11 +81,13 @@ export default function Layout({ children }) {
                 onClick={() => setOpen((o) => !o)}
                 aria-label="메뉴"
                 aria-expanded={open}
+                aria-controls="mobile-navigation"
               >
                 <i className={`fa ${open ? 'fa-times' : 'fa-bars'}`}></i>
               </button>
             </div>
             <div
+              id="mobile-navigation"
               className={`collapse navbar-collapse justify-content-between px-3${
                 open ? ' show' : ''
               }`}

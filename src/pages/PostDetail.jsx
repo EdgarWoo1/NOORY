@@ -128,8 +128,8 @@ export default function PostDetail() {
     <>
       <PageHeader title={post.category} crumb={post.category} compact />
       {/* 아래쪽 여백은 푸터의 mt-5가 맡으므로 여기서는 두지 않는다(목록으로 ↔ 푸터 간격이 과했음). */}
-      <div className="container-fluid pt-5 pb-0">
-        <div className="container pt-5 pb-3">
+      <div className="container-fluid post-detail-padding pb-0">
+        <div className="container post-detail-padding pb-3">
           <div className="row justify-content-center">
             <div className="col-lg-9 post-column">
               {(loadError || neighborError) && <LoadError onRetry={retry}>새 글을 불러오지 못했어요. 기존 글만 표시하고 있어요.</LoadError>}
@@ -162,7 +162,7 @@ export default function PostDetail() {
               )}
 
               {/* 본문 */}
-              <div className="bg-white post-body" style={{ padding: 20 }}>
+              <div className="bg-white post-body">
                 {isDb ? (
                   (post.body || '').split(/\n\s*\n/).map((para, i) => (
                     <p key={i} style={{ whiteSpace: 'pre-wrap' }}>
