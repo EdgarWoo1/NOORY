@@ -42,3 +42,18 @@ test('finds highlighted context in both static and DB posts', () => {
     assert.equal(splitMatches(snippet, query).filter((part) => part.match).length, 2)
   }
 })
+
+
+test('does not match across field boundaries', () => {
+  const posts = [
+    { title: '[체코] 국립 오페라극장', tag: 'Tours & Travel', category: '여행기' },
+    { title: 'DB 글', tag: '하루', category: '에세이', body: '첫 문장' },
+    { title: '정적 글', category: '독후감', text: '둘째 문장' },
+  ]
+  assert.deepEqual(searchPosts(posts, '오페라극장 Tours'), [])
+  assert.deepEqual(searchPosts(posts, '에세이 첫'), [])
+  assert.deepEqual(searchPosts(posts, '독후감 둘째'), [])
+  assert.equal(searchPosts(posts, 'TOURS')[0].snippet, 'Tours & Travel')
+  assert.equal(searchPosts(posts, '첫 문장')[0].snippet, '첫 문장')
+  assert.equal(searchPosts(posts, '둘째 문장')[0].snippet, '둘째 문장')
+})

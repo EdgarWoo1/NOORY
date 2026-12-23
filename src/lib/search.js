@@ -3,9 +3,8 @@ export function searchPosts(posts, query) {
   if (!q) return []
   return posts.flatMap((post) => {
     const fields = [post.text, post.body, post.title, post.tag, post.category].filter(Boolean)
-    if (![post.title, post.tag, post.category, post.text, post.body].filter(Boolean).join(' ').toLowerCase().includes(q)) return []
     const field = fields.find((value) => value.toLowerCase().includes(q))
-    if (!field) return [{ post, snippet: '' }]
+    if (!field) return []
     const index = field.toLowerCase().indexOf(q)
     const start = Math.max(0, index - 50)
     const end = Math.min(field.length, index + q.length + 50)
